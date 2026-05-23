@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Mobile-friendly viewport settings -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Color theme for mobile browsers -->
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>MindVault - Notes</title>
+    
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Our custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-brain"></i>
+                    <h1>MindVault</h1>
+                </div>
+                <p class="subtitle">Your thoughts, organized</p>
+            </div>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Search notes..." 
+                    autocomplete="off"
+                >
+                <button id="clearSearch" class="clear-btn" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <span id="noteCount">0 notes</span>
+                <span id="searchStatus"></span>
+            </div>
+
+            <!-- Notes Grid -->
+            <div id="notesGrid" class="notes-grid">
+                <!-- Notes will be loaded here by JavaScript -->
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-sticky-note"></i>
+                    </div>
+                    <h2>No notes yet</h2>
+                    <p>Click the + button to create your first note</p>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+        </main>
+
+        <!-- Add Note Modal -->
+        <div id="noteModal" class="modal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">New Note</h2>
+                    <button class="modal-close" id="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="modal-body">
+                    <!-- Note Title Input -->
+                    <div class="form-group">
+                        <label for="noteTitle">Title</label>
+                        <input 
+                            type="text" 
+                            id="noteTitle" 
+                            placeholder="Enter note title..." 
+                            maxlength="200"
+                            autocomplete="off"
+                        >
+                        <span class="char-counter">
+                            <span id="titleCount">0</span>/200
+                        </span>
+                    </div>
+                    
+                    <!-- Note Content Input -->
+                    <div class="form-group">
+                        <label for="noteContent">Content</label>
+                        <textarea 
+                            id="noteContent" 
+                            placeholder="Write your note here..." 
+                            rows="6"
+                            maxlength="10000"
+                        ></textarea>
+                        <span class="char-counter">
+                            <span id="contentCount">0</span>/10000
+                        </span>
+                    </div>
+                    
+                    <!-- Color Picker -->
+                    <div class="form-group">
+                        <label>Color</label>
+                        <div class="color-picker">
+                            <button class="color-option selected" data-color="#2d2d2d" style="background: #2d2d2d;"></button>
+                            <button class="color-option" data-color="#ff6b6b" style="background: #ff6b6b;"></button>
+                            <button class="color-option" data-color="#4ecdc4" style="background: #4ecdc4;"></button>
+                            <button class="color-option" data-color="#45b7d1" style="background: #45b7d1;"></button>
+                            <button class="color-option" data-color="#96ceb4" style="background: #96ceb4;"></button>
+                            <button class="color-option" data-color="#ffeaa7" style="background: #ffeaa7;"></button>
+                            <button class="color-option" data-color="#dfe6e9" style="background: #dfe6e9;"></button>
+                            <button class="color-option" data-color="#a29bfe" style="background: #a29bfe;"></button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button id="deleteNoteBtn" class="btn btn-danger" style="display: none;">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                    <button id="saveNoteBtn" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Note
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Dialog -->
+        <div id="confirmDialog" class="modal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content confirm-dialog">
+                <div class="modal-body">
+                    <div class="confirm-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Delete Note?</h3>
+                    <p>This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancelDelete" class="btn btn-secondary">Cancel</button>
+                    <button id="confirmDelete" class="btn btn-danger">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast">
+            <div class="toast-content">
+                <i class="fas fa-check-circle"></i>
+                <span id="toastMessage">Success!</span>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button id="fabAddNote" class="fab" title="Add new note">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- Our custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
